@@ -69,15 +69,44 @@ html{scrollbar-gutter:stable}html.editor-open,html.editor-open body{overscroll-b
 .timePart label{white-space:nowrap;font-size:15px;color:#ffe1a2}
 
 /* v0.8: distinct status colors on the black theme. */
-:root{--holiday:#454953;--holidayText:#e2e5ec;--paid:#f3b4d0;--paidText:#4a1932;--absent:#a9daf5;--absentText:#14394d;--early:#d6414b;--earlyText:#fff}
-.day.off{background:var(--holiday);border-color:#626773;color:var(--holidayText)}
-.day.paid{background:var(--paid);border-color:#f7c8de;color:var(--paidText)}
+:root{--holiday:#f3b4d0;--holidayText:#4a1932;--paid:#ffbf79;--paidText:#502b0d;--absent:#a9daf5;--absentText:#14394d;--early:#d6414b;--earlyText:#fff}
+.day.off{background:var(--holiday);border-color:#f7c8de;color:var(--holidayText)}
+.day.paid{background:var(--paid);border-color:#ffd3a1;color:var(--paidText)}
 .day.absent{background:var(--absent);border-color:#c4e7fc;color:var(--absentText)}
 .day.early,.earlyButton{background:var(--early);border-color:#f07880;color:var(--earlyText)}
-.stat #used,.remain strong{color:#f3b4d0}.absence strong{color:#a9daf5}.earlyStat strong{color:#ff838b}
-.bar div{background:linear-gradient(90deg,#d77fa5,#f3b4d0)}
+.stat #used,.remain strong{color:#ffbf79}.absence strong{color:#a9daf5}.earlyStat strong{color:#ff838b}
+.bar div{background:linear-gradient(90deg,#d98b40,#ffbf79)}
 .timePart select{border-color:#a34a50}.timePart label{color:#ffb8bc}
-@media print{.day.off{background:#d6d8de;color:#222}.day.paid{background:#f3b4d0;color:#4a1932}.day.absent{background:#a9daf5;color:#14394d}.day.early{background:#d6414b;color:white}.day{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media print{.day.off{background:#f3b4d0;color:#4a1932}.day.paid{background:#ffbf79;color:#502b0d}.day.absent{background:#a9daf5;color:#14394d}.day.early{background:#d6414b;color:white}.day{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+/* v0.9: fit the entire calendar to the actual mobile viewport. */
+@media screen and (max-width:600px) {
+  html{scrollbar-gutter:auto}
+  body{height:auto;min-height:100dvh}
+  main{display:flex;flex-direction:column;gap:7px;margin:auto;padding:6px 7px 7px;height:calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom));height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:min-content}
+  header{flex:none;margin:0;min-height:40px}
+  .panel{margin:0;padding:8px}
+  .summaryPanel{flex:none}
+  .summaryPanel>small{font-size:10px;line-height:1.2;display:block;margin-bottom:3px}
+  .stat{padding:4px 1px}.stat strong{font-size:22px}
+  .summaryPanel .bar{margin:5px 0 2px}
+  .calendarPanel{display:flex;flex-direction:column;flex:1 0 auto;min-height:min-content}
+  .nav{flex:none;margin:0 0 3px}.nav button{height:40px;width:44px}
+  .calendar{flex:1 0 auto;min-height:calc(16px + var(--weeks,6)*45px);grid-template-rows:16px repeat(var(--weeks,6),minmax(42px,1fr));gap:3px;align-content:stretch}
+  .weekday{padding:0;line-height:16px}
+  .day{height:100%;min-height:0;padding:1px 0;gap:0}
+  .day b{font-size:16px;line-height:1.05}
+  .day span,.day.early span{font-size:10px;line-height:1.0}
+  .legend{flex:none;margin-top:5px;gap:4px 8px;line-height:1.2}
+  .calendarPanel .monthstats{flex:none;margin-top:4px;font-size:10px;line-height:1.3}
+  .calendarPanel .editorHint,footer{display:none}
+}
+@media screen and (max-width:600px) and (max-height:580px){
+  main{gap:4px;padding:3px 5px 4px}.panel{padding:6px}.headerTools button{min-height:36px}header{min-height:36px}
+  .stat{padding:2px 1px}.stat strong{font-size:20px}.nav button{height:36px}.nav h2{font-size:17px}
+  .summaryPanel .bar{margin:3px 0 1px}.calendar{gap:2px;min-height:calc(15px + var(--weeks,6)*44px);grid-template-rows:15px repeat(var(--weeks,6),minmax(42px,1fr))}
+  .legend{margin-top:3px}.calendarPanel .monthstats{margin-top:3px}
+}
 </style>
 </head>
 <body>
@@ -87,7 +116,7 @@ html{scrollbar-gutter:stable}html.editor-open,html.editor-open body{overscroll-b
     <small>PERSONAL LEAVE TRACKER</small>
     <h1>バカ山欠勤カレンダー</h1>
   </div>
-  <div class="headerTools"><small>Ver.0.8</small><button id="openHistory" aria-label="年間履歴">履歴</button><button id="openSettings" aria-label="設定">設定</button></div>
+  <div class="headerTools"><small>Ver.0.10</small><button id="openHistory" aria-label="年間履歴">履歴</button><button id="openSettings" aria-label="設定">設定</button></div>
 </header>
 
 <section class="panel summaryPanel">
@@ -104,7 +133,7 @@ html{scrollbar-gutter:stable}html.editor-open,html.editor-open body{overscroll-b
 <section class="panel calendarPanel">
   <div class="nav"><button id="prev" aria-label="前月">‹</button><h2 id="monthTitle"></h2><button id="next" aria-label="翌月">›</button></div>
   <div class="calendar" id="calendar"></div>
-  <div class="legend"><span><i style="background:#161a22"></i>出勤日</span><span><i style="background:#454953"></i>会社休日</span><span><i style="background:#f3b4d0"></i>有給</span><span><i style="background:#a9daf5"></i>欠勤</span><span><i style="background:#d6414b"></i>早退</span></div>
+  <div class="legend"><span><i style="background:#161a22"></i>出勤日</span><span><i style="background:#f3b4d0"></i>会社休日</span><span><i style="background:#ffbf79"></i>有給</span><span><i style="background:#a9daf5"></i>欠勤</span><span><i style="background:#d6414b"></i>早退</span></div>
   <div class="monthstats" id="monthStats"></div><p class="notice editorHint">日付をタップして休み・早退を登録</p>
 </section>
 
@@ -113,7 +142,7 @@ html{scrollbar-gutter:stable}html.editor-open,html.editor-open body{overscroll-b
 <footer>2027年専用 ・ 毎年1月付与20日（繰越なしの設計）<br>ファミリーカレンダーとは別管理</footer>
 </main>
 <dialog id="historyDialog" class="dateEditor auxiliary" aria-label="年間の休み・早退履歴"><div class="editorHead"><h3>年間の休み・早退履歴</h3><button class="editorClose" type="button" aria-label="閉じる" onclick="this.closest('dialog').close()">×</button></div><ul id="history"></ul></dialog>
-<dialog id="settingsDialog" class="dateEditor auxiliary" aria-label="設定・バックアップ"><div class="editorHead"><h3>設定・バックアップ</h3><button class="editorClose" type="button" aria-label="閉じる" onclick="this.closest('dialog').close()">×</button></div><p class="notice" id="companyStats"></p><p class="notice">会社休日の修正が必要な場合のみ、日付を編集してください。会社休日と重複する休み・早退記録は削除されず、集計対象外になります。</p><textarea id="holidayInput" aria-label="会社休日リスト"></textarea><div class="tools"><button id="saveHolidays">休日設定を保存</button><button id="resetHolidays">初期休日に戻す</button></div><p class="notice">データはこのブラウザに保存されます。ブラウザのデータ削除や端末変更に備え、バックアップを保存してください。</p><div class="tools"><button id="export">バックアップ保存</button><button id="import">バックアップ復元</button><button onclick="window.print()">印刷</button></div><input type="file" id="file" accept="application/json,.json" hidden><section class="panel installShell">
+<dialog id="settingsDialog" class="dateEditor auxiliary" aria-label="設定・バックアップ"><div class="editorHead"><h3>設定・バックアップ <small>Ver.0.10</small></h3><button class="editorClose" type="button" aria-label="閉じる" onclick="this.closest('dialog').close()">×</button></div><p class="notice" id="companyStats"></p><p class="notice">会社休日の修正が必要な場合のみ、日付を編集してください。会社休日と重複する休み・早退記録は削除されず、集計対象外になります。</p><textarea id="holidayInput" aria-label="会社休日リスト"></textarea><div class="tools"><button id="saveHolidays">休日設定を保存</button><button id="resetHolidays">初期休日に戻す</button></div><p class="notice">データはこのブラウザに保存されます。ブラウザのデータ削除や端末変更に備え、バックアップを保存してください。</p><div class="tools"><button id="export">バックアップ保存</button><button id="import">バックアップ復元</button><button onclick="window.print()">印刷</button></div><input type="file" id="file" accept="application/json,.json" hidden><section class="panel installShell">
   <div class="installBox">
     <div>
       <small>スマホ用インストール</small>
@@ -144,7 +173,7 @@ let state={holidays:[...defaults],rests:[],early:{}}, storageBlocked=false, load
 const now=new Date();let month=now.getFullYear()===YEAR?now.getMonth()+1:1,selected=null;let deferredPrompt=null;
 function commit(next){try{localStorage.setItem(KEY,JSON.stringify(next));storageBlocked=false;loadError=false}catch(e){storageBlocked=true;alert('端末への保存に失敗しました。変更は画面上にのみ保持されます。バックアップを保存してください。')}state=next;if($('dateEditor').open)closeEditor();else render()}
 function render(){const {sorted,paid,absent}=classify(state.holidays,state.rests),off=new Set(state.holidays),p=new Set(paid),a=new Set(absent),early=earlyDates(state);$('earlyCount').textContent=early.length;$('used').textContent=paid.length;$('remaining').textContent=ALLOWANCE-paid.length;$('absences').textContent=absent.length;$('progress').style.width=(paid.length/ALLOWANCE*100)+'%';$('quota').textContent=paid.length===ALLOWANCE?'有給を使い切りました。次の休みから欠勤です。':`有給 ${paid.length} / ${ALLOWANCE} 日`; $('saveStatus').textContent=storageBlocked?(loadError?'保存データを読み込めない、または保存できない状態です。':'未保存：バックアップを保存してください。'):'端末に自動保存済み';$('saveStatus').className='notice'+(storageBlocked?' error':'');$('monthTitle').textContent=`2027年 ${month}月`;$('prev').disabled=month===1;$('next').disabled=month===12;
-const cal=$('calendar');cal.replaceChildren();['日','月','火','水','木','金','土'].forEach((d,i)=>{const el=document.createElement('div');el.className='weekday '+(i===0?'sun':i===6?'sat':'');el.textContent=d;cal.append(el)});const first=new Date(YEAR,month-1,1).getDay(),last=new Date(YEAR,month,0).getDate();for(let i=0;i<Math.ceil((first+last)/7)*7;i++){let d=i-first+1;if(d<1||d>last){cal.append(document.createElement('div'));continue}const ds=key(month,d),type=off.has(ds)?'off':p.has(ds)?'paid':a.has(ds)?'absent':state.early[ds]?'early':'',label={off:'会社休',paid:'有給',absent:'欠勤',early:'早退 '+state.early[ds]+'〜'}[type]||'';const b=document.createElement('button');b.className='day '+type+(selected===ds?' selected':'')+(now.getFullYear()===YEAR&&now.getMonth()+1===month&&now.getDate()===d?' today':'');b.setAttribute('aria-label',`${month}月${d}日 ${label||'出勤日'}`);b.setAttribute('aria-pressed',String(selected===ds));b.innerHTML=`<b class="${type?'':i%7===0?'sun':i%7===6?'sat':''}">${d}</b><span>${type==='early'?'早退<br>'+state.early[ds]+'〜':label||'&nbsp;'}</span>`;b.dataset.date=ds;b.onclick=()=>openEditor(ds);cal.append(b)}
+const cal=$('calendar');cal.replaceChildren();['日','月','火','水','木','金','土'].forEach((d,i)=>{const el=document.createElement('div');el.className='weekday '+(i===0?'sun':i===6?'sat':'');el.textContent=d;cal.append(el)});const first=new Date(YEAR,month-1,1).getDay(),last=new Date(YEAR,month,0).getDate();const weeks=Math.ceil((first+last)/7);cal.style.setProperty('--weeks',weeks);for(let i=0;i<weeks*7;i++){let d=i-first+1;if(d<1||d>last){cal.append(document.createElement('div'));continue}const ds=key(month,d),type=off.has(ds)?'off':p.has(ds)?'paid':a.has(ds)?'absent':state.early[ds]?'early':'',label={off:'会社休',paid:'有給',absent:'欠勤',early:'早退 '+state.early[ds]+'〜'}[type]||'';const b=document.createElement('button');b.className='day '+type+(selected===ds?' selected':'')+(now.getFullYear()===YEAR&&now.getMonth()+1===month&&now.getDate()===d?' today':'');b.setAttribute('aria-label',`${month}月${d}日 ${label||'出勤日'}`);b.setAttribute('aria-pressed',String(selected===ds));b.innerHTML=`<b class="${type?'':i%7===0?'sun':i%7===6?'sat':''}">${d}</b><span>${type==='early'?'早退<br>'+state.early[ds]+'〜':label||'&nbsp;'}</span>`;b.dataset.date=ds;b.onclick=()=>openEditor(ds);cal.append(b)}
 const prefix=`2027-${pad(month)}-`,inMonth=arr=>arr.filter(x=>x.startsWith(prefix)).length;$('monthStats').textContent=`今月：会社休日 ${inMonth(state.holidays)}日 ｜ 有給 ${inMonth(paid)}日 ｜ 欠勤 ${inMonth(absent)}日 ｜ 早退 ${inMonth(early)}回`;
 const panel=$('action');panel.replaceChildren();const h=document.createElement('h3'),msg=document.createElement('p');panel.append(h,msg);h.id='editorDate';msg.className='muted';
 function actionButton(text,cls,fn,parent=panel){const b=document.createElement('button');b.type='button';b.textContent=text;b.className=cls;b.onclick=fn;parent.append(b);return b}

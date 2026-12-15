@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1014">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="バカ山欠勤">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<title>バカ山欠勤カレンダー</title>
+<style>
+:root{
+  --bg:#090a0d;
+  --bg2:#111318;
+  --card:#161920;
+  --card2:#1b1f27;
+  --border:#2b303a;
+  --text:#ebedf2;
+  --muted:#9ca3b1;
+  --accent:#d0d3db;
+  --green:#3c8f63;
+  --green2:#78c79a;
+  --red:#a83e3e;
+  --red2:#df8c8c;
+  --holiday:#3f3338;
+  --holidayText:#f2d9e0;
+  --paid:#26392d;
+  --paidText:#cdebd7;
+  --absent:#472c2c;
+  --absentText:#ffd8d8;
+  --shadow:0 14px 40px rgba(0,0,0,.38);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(circle at top, #161922 0%, var(--bg) 48%, #050608 100%);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif}
+main{max-width:760px;margin:auto;padding:16px 12px 38px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin:0 2px 16px}
+h1{font-size:24px;letter-spacing:.02em;margin:3px 0 0}
+small,.muted{color:var(--muted);font-size:12px}.panel{background:linear-gradient(180deg,var(--card) 0%, #13161c 100%);border:1px solid var(--border);border-radius:22px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:linear-gradient(180deg,#1c2029 0%,var(--card2) 100%);border:1px solid #303542;border-radius:14px;text-align:center;padding:11px 2px}.stat span{display:block;font-size:11px;color:var(--muted)}.stat strong{font-size:29px;font-variant-numeric:tabular-nums;color:var(--text)}.remain strong{color:var(--green2)}.absence strong{color:var(--red2)}.stat small{margin-left:2px;color:var(--muted)}.bar{height:8px;border-radius:10px;background:#252a33;margin:14px 0 5px;overflow:hidden}.bar div{height:100%;background:linear-gradient(90deg,var(--green),var(--green2));transition:width .2s}.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.nav h2{font-size:21px;margin:0;letter-spacing:.02em}.nav button{font-size:23px;padding:0;width:42px;height:40px}
+button{font:inherit;cursor:pointer;color:var(--text);border:1px solid #353b47;border-radius:12px;background:linear-gradient(180deg,#242833,#1b1f28);padding:10px 13px;touch-action:manipulation}
+button:disabled{opacity:.35;cursor:default}
+button:active{transform:translateY(1px)}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.weekday{text-align:center;font-size:12px;font-weight:bold;padding:3px 0;color:var(--muted)}.sun{color:#eea5b6}.sat{color:#96bddf}.day{height:72px;min-width:0;padding:6px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,#13161d 0%,#161a22 100%);border:1px solid #2f3440;border-radius:10px}.day b{font-size:17px}.day span{font-size:11px;white-space:nowrap}.off{background:linear-gradient(180deg,#3c3035 0%,var(--holiday) 100%);border-color:#5b444d;color:var(--holidayText)}.paid{background:linear-gradient(180deg,#22332a 0%,var(--paid) 100%);border-color:#395244;color:var(--paidText)}.absent{background:linear-gradient(180deg,#402929 0%,var(--absent) 100%);border-color:#694141;color:var(--absentText)}.selected{outline:2px solid #cfd3dc;outline-offset:0}.today{box-shadow:inset 0 0 0 1px #d3d7df,0 0 0 1px rgba(255,255,255,.02)}.legend{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:13px;font-size:11px;color:var(--muted)}.legend i{display:inline-block;width:12px;height:12px;border:1px solid #404654;border-radius:3px;vertical-align:-2px;margin-right:3px}.monthstats{display:flex;justify-content:space-between;font-size:12px;margin-top:10px;color:var(--muted)}.action h3{margin:0 0 4px;font-size:18px}.action p{margin:3px 0 10px}.primary{background:linear-gradient(180deg,#dfe2e9 0%,#bec4cf 100%);border:0;color:#101218;font-weight:700;width:100%;padding:13px}.danger{color:#ffd2d2;width:100%;background:linear-gradient(180deg,#352224 0%,#28181a 100%);border-color:#57383b}.tools{display:flex;gap:8px;flex-wrap:wrap}.tools button{flex:1;font-size:12px}.notice{font-size:12px;margin:7px 0;color:var(--muted)}.error{color:#f0aaaa;font-weight:bold}details summary{cursor:pointer;font-size:14px;font-weight:bold}textarea{width:100%;min-height:115px;font:13px ui-monospace,SFMono-Regular,Menlo,monospace;border:1px solid #383f4b;background:#0f1218;color:var(--text);border-radius:10px;padding:8px}#history{list-style:none;padding:0;margin:10px 0 0}#history li{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #262b35;font-size:13px}.installBox{display:flex;align-items:center;justify-content:space-between;gap:10px}.installBox p{margin:2px 0 0}.installBox button{min-width:118px}.pill{display:inline-block;background:#222733;border:1px solid #363d49;color:#d9dde6;padding:5px 9px;border-radius:999px;font-size:11px}footer{text-align:center;font-size:11px;color:#808796;padding-top:4px}a{color:#d6d9e0}
+@media(max-width:420px){h1{font-size:21px}.day{height:64px}.day span{font-size:10px}.panel{padding:12px}.stat strong{font-size:25px}.installBox{align-items:flex-start;flex-direction:column}.installBox button{width:100%}}
+@media print{body{background:white;color:black}main{max-width:none}.tools,details,.action,.nav button,footer,.installShell{display:none}.panel{box-shadow:none;background:white;color:black;border-color:#ccc}}
+.early{background:#40351e;border-color:#786035;color:#ffe1a2}.day.early span{font-size:10px;line-height:1.2}.earlyCount{display:flex;align-items:center;justify-content:space-between;border:1px solid #594a2f;background:#282319;border-radius:12px;margin-top:10px;padding:8px 12px;color:#f2d59b}.earlyCount strong{font-size:22px;font-variant-numeric:tabular-nums}.actionButtons{display:grid;grid-template-columns:1fr 1fr;gap:8px}.earlyButton{background:#40351e;border-color:#786035;color:#ffe1a2;font-weight:700;width:100%;padding:13px}.timeRow{display:flex;gap:10px;align-items:center;margin:12px 0}.timeRow input{min-width:0;flex:1;background:#101218;color:var(--text);border:1px solid #786035;border-radius:10px;padding:10px;font:inherit;color-scheme:dark}.monthstats{display:block;line-height:1.8}.day:focus-visible,button:focus-visible{outline:2px solid #e2cf9e;outline-offset:2px}.action .danger{margin-top:8px}body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}[hidden]{display:none!important}@media print{.day{background:white;color:black;border:1px solid #bbb}.day.off{background:#fbe0e8;color:#572b38}.day.paid{background:#def0cc;color:#244a21}.day.absent{background:#f9c7c7;color:#752222}.day.early{background:#ffe8b8;color:#583c10}.stat,.earlyCount{background:white;color:black}.stat strong,.stat span,.stat small,.muted,.monthstats,.legend,.notice,small{color:#333!important}}
+
+/* v0.5: compact modal editor, without moving the calendar. */
+html{scrollbar-gutter:stable}html.editor-open,html.editor-open body{overscroll-behavior:none}
+.dateEditor{position:fixed;inset:0;margin:auto;width:min(420px,calc(100% - 32px));max-width:calc(100% - 32px);max-height:calc(100% - 32px);max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;background:#171a21;color:var(--text);border:1px solid #3a404c;border-radius:22px;padding:18px;box-shadow:0 20px 80px #000b;color-scheme:dark}
+.dateEditor::backdrop{background:rgba(0,0,0,.72)}.editorHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.editorHead small{font-size:12px;letter-spacing:.06em}.editorClose{width:42px;height:42px;font-size:25px;line-height:1;padding:0}.dateEditor .action{margin:0}.dateEditor .action h3{font-size:23px;line-height:1.35;margin:0 0 8px}.dateEditor .action p{font-size:13px;line-height:1.6;margin:0 0 16px}.dateEditor .actionButtons{grid-template-columns:1fr 1fr}.dateEditor .primary,.dateEditor .earlyButton,.dateEditor .danger{min-height:48px}.dateEditor .timeRow input{font-size:16px;min-height:48px}.editorHint{text-align:center;margin:11px 0 0}.dateEditor .earlyButton+.danger{margin-top:10px}@media print{.dateEditor,.editorHint{display:none!important}}
+
+/* v0.6 compact mobile layout */
+.headerTools{display:flex;align-items:center;gap:5px;flex-shrink:0}.headerTools button{font-size:12px;padding:8px;min-height:40px}.headerTools small{font-size:10px}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.earlyStat strong{color:#e8be76}.auxiliary h3{margin:0;font-size:17px}.auxiliary .installShell{margin-top:12px;box-shadow:none}.auxiliary textarea{font-size:16px}.summaryPanel #saveStatus:not(.error){margin:0;font-size:11px}.summaryPanel #saveStatus.error{display:block}.summaryPanel .bar{margin:8px 0 3px}.calendarPanel .monthstats{line-height:1.45}.calendarPanel .editorHint{margin:5px 0 0}html{color-scheme:dark}html:has(dialog[open]){overflow:hidden}
+@media screen and (max-width:600px){main{padding:8px 8px 10px}header{margin:0 0 7px;align-items:center;gap:4px}header>div:first-child>small{display:none}h1{font-size:clamp(15px,4.4vw,21px);letter-spacing:0;line-height:1.35;margin:0}.headerTools{gap:4px}.headerTools button{min-height:40px;padding:6px 7px}.headerTools small{display:none}.panel{border-radius:15px;padding:9px;margin-bottom:8px;box-shadow:none}.stats{gap:4px}.stat{padding:5px 1px;border-radius:9px}.stat span{font-size:10px;white-space:nowrap}.stat strong{font-size:23px;line-height:1.25}.stat small{font-size:10px}.summaryPanel .bar{height:5px;margin:6px 0 2px}.summaryPanel #quota,.summaryPanel #saveStatus{font-size:10px;line-height:1.35}.nav{margin-bottom:5px}.nav h2{font-size:19px}.nav button{width:44px;height:44px}.calendar{gap:3px}.weekday{font-size:11px;padding:1px 0}.day{height:clamp(44px,calc((100dvh - 380px - env(safe-area-inset-top) - env(safe-area-inset-bottom))/6),64px);border-radius:7px;padding:2px 0}.day b{font-size:16px;line-height:1.15}.day span,.day.early span{font-size:10px;line-height:1.1}.legend{gap:7px;margin-top:7px;font-size:10px}.legend i{width:9px;height:9px}.calendarPanel .monthstats{font-size:10px;margin-top:5px}.editorHint{font-size:10px}.calendarPanel .editorHint{margin:4px 0 0}footer{font-size:10px;padding:0;line-height:1.4}}
+@media screen and (max-width:600px) and (max-height:700px){footer{display:none}.calendarPanel .editorHint{display:none}.summaryPanel #saveStatus:not(.error){font-size:10px}.nav{margin-bottom:3px}}
+@media print{.headerTools,.auxiliary{display:none!important}}
+
+/* v0.7: separate native hour/minute selectors, no time input keyboard. */
+.dateEditor .timeLabel{margin:0 0 7px;font-size:13px;color:var(--muted)}
+.dateEditor .splitTime{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}
+.timePart{display:flex;align-items:center;gap:6px;min-width:0}
+.timePart select{width:100%;min-width:0;min-height:52px;background:#101218;color:var(--text);border:1px solid #786035;border-radius:10px;padding:8px;font:inherit;font-size:22px;font-variant-numeric:tabular-nums;color-scheme:dark;touch-action:manipulation}
+.timePart label{white-space:nowrap;font-size:15px;color:#ffe1a2}
+
+/* v0.8: distinct status colors on the black theme. */
+:root{--holiday:#454953;--holidayText:#e2e5ec;--paid:#f3b4d0;--paidText:#4a1932;--absent:#a9daf5;--absentText:#14394d;--early:#d6414b;--earlyText:#fff}
+.day.off{background:var(--holiday);border-color:#626773;color:var(--holidayText)}
+.day.paid{background:var(--paid);border-color:#f7c8de;color:var(--paidText)}
+.day.absent{background:var(--absent);border-color:#c4e7fc;color:var(--absentText)}
+.day.early,.earlyButton{background:var(--early);border-color:#f07880;color:var(--earlyText)}
+.stat #used,.remain strong{color:#f3b4d0}.absence strong{color:#a9daf5}.earlyStat strong{color:#ff838b}
+.bar div{background:linear-gradient(90deg,#d77fa5,#f3b4d0)}
+.timePart select{border-color:#a34a50}.timePart label{color:#ffb8bc}
+@media print{.day.off{background:#d6d8de;color:#222}.day.paid{background:#f3b4d0;color:#4a1932}.day.absent{background:#a9daf5;color:#14394d}.day.early{background:#d6414b;color:white}.day{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <small>PERSONAL LEAVE TRACKER</small>
+    <h1>バカ山欠勤カレンダー</h1>
+  </div>
+  <div class="headerTools"><small>Ver.0.8</small><button id="openHistory" aria-label="年間履歴">履歴</button><button id="openSettings" aria-label="設定">設定</button></div>
+</header>
+
+<section class="panel summaryPanel">
+  <small>2027年 年間集計</small>
+  <div class="stats">
+    <div class="stat"><span>有給取得</span><strong id="used">0</strong><small>日</small></div>
+    <div class="stat remain"><span>有給残日数</span><strong id="remaining">20</strong><small>日</small></div>
+    <div class="stat absence"><span>欠勤日数</span><strong id="absences">0</strong><small>日</small></div>
+  <div class="stat earlyStat"><span>早退回数</span><strong id="earlyCount">0</strong><small>回</small></div>
+  </div><div class="bar"><div id="progress"></div></div>
+  <div id="quota" class="muted"></div>
+  <div id="saveStatus" role="status" class="notice"></div>
+</section>
+<section class="panel calendarPanel">
+  <div class="nav"><button id="prev" aria-label="前月">‹</button><h2 id="monthTitle"></h2><button id="next" aria-label="翌月">›</button></div>
+  <div class="calendar" id="calendar"></div>
+  <div class="legend"><span><i style="background:#161a22"></i>出勤日</span><span><i style="background:#454953"></i>会社休日</span><span><i style="background:#f3b4d0"></i>有給</span><span><i style="background:#a9daf5"></i>欠勤</span><span><i style="background:#d6414b"></i>早退</span></div>
+  <div class="monthstats" id="monthStats"></div><p class="notice editorHint">日付をタップして休み・早退を登録</p>
+</section>
+
+
+
+<footer>2027年専用 ・ 毎年1月付与20日（繰越なしの設計）<br>ファミリーカレンダーとは別管理</footer>
+</main>
+<dialog id="historyDialog" class="dateEditor auxiliary" aria-label="年間の休み・早退履歴"><div class="editorHead"><h3>年間の休み・早退履歴</h3><button class="editorClose" type="button" aria-label="閉じる" onclick="this.closest('dialog').close()">×</button></div><ul id="history"></ul></dialog>
+<dialog id="settingsDialog" class="dateEditor auxiliary" aria-label="設定・バックアップ"><div class="editorHead"><h3>設定・バックアップ</h3><button class="editorClose" type="button" aria-label="閉じる" onclick="this.closest('dialog').close()">×</button></div><p class="notice" id="companyStats"></p><p class="notice">会社休日の修正が必要な場合のみ、日付を編集してください。会社休日と重複する休み・早退記録は削除されず、集計対象外になります。</p><textarea id="holidayInput" aria-label="会社休日リスト"></textarea><div class="tools"><button id="saveHolidays">休日設定を保存</button><button id="resetHolidays">初期休日に戻す</button></div><p class="notice">データはこのブラウザに保存されます。ブラウザのデータ削除や端末変更に備え、バックアップを保存してください。</p><div class="tools"><button id="export">バックアップ保存</button><button id="import">バックアップ復元</button><button onclick="window.print()">印刷</button></div><input type="file" id="file" accept="application/json,.json" hidden><section class="panel installShell">
+  <div class="installBox">
+    <div>
+      <small>スマホ用インストール</small>
+      <p class="notice" id="installText">Androidは下のボタン、iPhoneはSafariの共有メニューから「ホーム画面に追加」を使ってください。</p>
+    </div>
+    <button id="installBtn" hidden>アプリをインストール</button>
+  </div>
+</section></dialog>
+<dialog id="dateEditor" class="dateEditor" aria-labelledby="editorDate">
+  <div class="editorHead"><small>休み・早退の登録</small><button id="editorClose" class="editorClose" type="button" aria-label="閉じる" autofocus>×</button></div>
+  <section class="action" id="action"></section>
+</dialog>
+<script>
+'use strict';
+const YEAR=2027,ALLOWANCE=20,KEY='bakayama-leave-calendar-2027-v3';
+const monthHolidays=[[1,2,3,4,9,10,11,17,24,30,31],[7,13,14,20,21,27,28],[6,7,13,14,20,21,22,28],[3,4,10,11,18,25,29,30],[1,2,3,4,5,9,16,22,23,30],[5,6,13,19,20,26,27],[3,4,10,11,17,18,19,24,25,31],[1,7,8,11,12,13,14,15,21,22,28,29],[4,5,11,12,18,19,20,26],[2,3,9,10,11,17,24,31],[6,7,13,14,21,27,28],[5,12,18,19,25,26,29,30,31]];
+const pad=n=>String(n).padStart(2,'0'), key=(m,d)=>`${YEAR}-${pad(m)}-${pad(d)}`, defaults=monthHolidays.flatMap((days,i)=>days.map(d=>key(i+1,d)));
+const $=id=>document.getElementById(id);const dateOK=s=>typeof s==='string'&&/^2027-\d{2}-\d{2}$/.test(s)&&!isNaN(new Date(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;
+const unique=a=>[...new Set(a)].sort();
+const workTimeOK=t=>timeOK(t)&&t>='08:00'&&t<='16:45';
+const timeOK=t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+function validate(x){if(!x||!Array.isArray(x.holidays)||!Array.isArray(x.rests)||![...x.holidays,...x.rests].every(dateOK))throw Error('日付データが正しくありません');const rests=unique(x.rests),early=x.early===undefined?{}:x.early;if(!early||typeof early!=='object'||Array.isArray(early)||Object.entries(early).some(([d,t])=>!dateOK(d)||!timeOK(t)||rests.includes(d)))throw Error('早退データが正しくありません');return {holidays:unique(x.holidays),rests,early:{...early}}}
+function earlyDates(state){return Object.keys(state.early).filter(d=>!state.holidays.includes(d)).sort()}
+function setEarly(state,d,t){if(!dateOK(d)||!workTimeOK(t)||state.holidays.includes(d)||state.rests.includes(d))throw Error('早退時刻は08:00〜16:45の範囲で指定してください。');return {...state,early:{...state.early,[d]:t}}}
+function removeEarly(state,d){const early={...state.early};delete early[d];return {...state,early}}
+function classify(holidays,rests){const off=new Set(holidays),sorted=unique(rests).filter(d=>!off.has(d));return {sorted,paid:sorted.slice(0,ALLOWANCE),absent:sorted.slice(ALLOWANCE)}}
+let state={holidays:[...defaults],rests:[],early:{}}, storageBlocked=false, loadError=false;try{const raw=localStorage.getItem(KEY)??localStorage.getItem('personal-leave-calendar-2027-v1');if(raw)state=validate(JSON.parse(raw));localStorage.setItem(KEY,JSON.stringify(state))}catch(e){storageBlocked=true;loadError=true}
+const now=new Date();let month=now.getFullYear()===YEAR?now.getMonth()+1:1,selected=null;let deferredPrompt=null;
+function commit(next){try{localStorage.setItem(KEY,JSON.stringify(next));storageBlocked=false;loadError=false}catch(e){storageBlocked=true;alert('端末への保存に失敗しました。変更は画面上にのみ保持されます。バックアップを保存してください。')}state=next;if($('dateEditor').open)closeEditor();else render()}
+function render(){const {sorted,paid,absent}=classify(state.holidays,state.rests),off=new Set(state.holidays),p=new Set(paid),a=new Set(absent),early=earlyDates(state);$('earlyCount').textContent=early.length;$('used').textContent=paid.length;$('remaining').textContent=ALLOWANCE-paid.length;$('absences').textContent=absent.length;$('progress').style.width=(paid.length/ALLOWANCE*100)+'%';$('quota').textContent=paid.length===ALLOWANCE?'有給を使い切りました。次の休みから欠勤です。':`有給 ${paid.length} / ${ALLOWANCE} 日`; $('saveStatus').textContent=storageBlocked?(loadError?'保存データを読み込めない、または保存できない状態です。':'未保存：バックアップを保存してください。'):'端末に自動保存済み';$('saveStatus').className='notice'+(storageBlocked?' error':'');$('monthTitle').textContent=`2027年 ${month}月`;$('prev').disabled=month===1;$('next').disabled=month===12;
+const cal=$('calendar');cal.replaceChildren();['日','月','火','水','木','金','土'].forEach((d,i)=>{const el=document.createElement('div');el.className='weekday '+(i===0?'sun':i===6?'sat':'');el.textContent=d;cal.append(el)});const first=new Date(YEAR,month-1,1).getDay(),last=new Date(YEAR,month,0).getDate();for(let i=0;i<Math.ceil((first+last)/7)*7;i++){let d=i-first+1;if(d<1||d>last){cal.append(document.createElement('div'));continue}const ds=key(month,d),type=off.has(ds)?'off':p.has(ds)?'paid':a.has(ds)?'absent':state.early[ds]?'early':'',label={off:'会社休',paid:'有給',absent:'欠勤',early:'早退 '+state.early[ds]+'〜'}[type]||'';const b=document.createElement('button');b.className='day '+type+(selected===ds?' selected':'')+(now.getFullYear()===YEAR&&now.getMonth()+1===month&&now.getDate()===d?' today':'');b.setAttribute('aria-label',`${month}月${d}日 ${label||'出勤日'}`);b.setAttribute('aria-pressed',String(selected===ds));b.innerHTML=`<b class="${type?'':i%7===0?'sun':i%7===6?'sat':''}">${d}</b><span>${type==='early'?'早退<br>'+state.early[ds]+'〜':label||'&nbsp;'}</span>`;b.dataset.date=ds;b.onclick=()=>openEditor(ds);cal.append(b)}
+const prefix=`2027-${pad(month)}-`,inMonth=arr=>arr.filter(x=>x.startsWith(prefix)).length;$('monthStats').textContent=`今月：会社休日 ${inMonth(state.holidays)}日 ｜ 有給 ${inMonth(paid)}日 ｜ 欠勤 ${inMonth(absent)}日 ｜ 早退 ${inMonth(early)}回`;
+const panel=$('action');panel.replaceChildren();const h=document.createElement('h3'),msg=document.createElement('p');panel.append(h,msg);h.id='editorDate';msg.className='muted';
+function actionButton(text,cls,fn,parent=panel){const b=document.createElement('button');b.type='button';b.textContent=text;b.className=cls;b.onclick=fn;parent.append(b);return b}
+function earlyForm(ds){
+  const form=document.createElement('form'),row=document.createElement('div'),label=document.createElement('p'),save=document.createElement('button');
+  row.className='timeRow splitTime';label.className='timeLabel';label.textContent='早退時刻（勤務時間 08:00〜16:45）';
+  const old=state.early[ds], previous=workTimeOK(old)?old.split(':'):['',''];
+  function makePart(id,unit){const wrap=document.createElement('div'),sel=document.createElement('select'),caption=document.createElement('label');wrap.className='timePart';sel.id=id;sel.required=true;sel.setAttribute('aria-label',unit);caption.htmlFor=id;caption.textContent=unit;wrap.append(sel,caption);row.append(wrap);return sel;}
+  function fill(sel,min,max,value){sel.replaceChildren();const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='--';placeholder.disabled=true;sel.append(placeholder);for(let n=min;n<=max;n++){const o=document.createElement('option');o.value=pad(n);o.textContent=pad(n);sel.append(o)}sel.value=value&&Number(value)>=min&&Number(value)<=max?value:'';}
+  const hour=makePart('earlyHour','時'),minute=makePart('earlyMinute','分');
+  fill(hour,8,16,previous[0]);
+  function fillMinutes(value){fill(minute,0,hour.value==='16'?45:59,value);minute.disabled=!hour.value;}
+  fillMinutes(previous[1]);
+  save.type='submit';save.className='earlyButton';save.textContent='早退を保存';
+  const update=()=>{save.disabled=!workTimeOK(hour.value+':'+minute.value)};
+  hour.addEventListener('change',()=>{fillMinutes(minute.value);update()});minute.addEventListener('change',update);update();
+  form.append(label,row,save);if(old&&!workTimeOK(old)){const warning=document.createElement('p');warning.className='notice';warning.textContent='以前の登録 '+old+' は勤務時間外です。変更する場合は範囲内の時刻を選んでください。';form.prepend(warning);}
+  form.onsubmit=e=>{e.preventDefault();try{commit(setEarly(state,ds,hour.value+':'+minute.value))}catch(err){alert(err.message)}};panel.append(form);
+}
+if(!selected){h.textContent='日付を選択してください';msg.textContent='休み・早退を登録できます。'}else{const ds=selected;h.textContent=`${Number(ds.slice(5,7))}月${Number(ds.slice(8))}日（${['日','月','火','水','木','金','土'][new Date(ds+'T00:00:00').getDay()]}）`;
+if(off.has(ds)){msg.textContent='会社指定休日：有給・欠勤・早退には加算しません。';if(state.rests.includes(ds))actionButton('休み記録を取り消す','danger',()=>commit({...state,rests:state.rests.filter(x=>x!==ds)}));if(state.early[ds])actionButton('早退記録を取り消す','danger',()=>commit(removeEarly(state,ds)));}
+else if(state.rests.includes(ds)){msg.textContent=p.has(ds)?`有給休暇（年間 ${paid.indexOf(ds)+1} 日目）`:`欠勤（年間 ${absent.indexOf(ds)+1} 日目）`;actionButton('休みを取り消す','danger',()=>commit({...state,rests:state.rests.filter(x=>x!==ds)}));}
+else if(state.early[ds]){msg.textContent=`${state.early[ds]}〜早退（有給・欠勤には加算しません）`;actionButton('早退時刻を変更','earlyButton',e=>{e.currentTarget.remove();earlyForm(ds)});actionButton('早退を取り消す','danger',()=>commit(removeEarly(state,ds)));}
+else{const prospective=classify(state.holidays,[...state.rests,ds]);msg.textContent=`休みの場合：${prospective.paid.includes(ds)?'有給':'欠勤'} ／ 早退は別集計`;const buttons=document.createElement('div');buttons.className='actionButtons';panel.append(buttons);actionButton('休みを登録','primary',()=>commit({...state,rests:unique([...state.rests,ds])}),buttons);actionButton('早退を登録','earlyButton',()=>{buttons.remove();earlyForm(ds)},buttons);}}
+const history=$('history');history.replaceChildren();const records=unique([...state.rests,...Object.keys(state.early)]);if(!records.length){const li=document.createElement('li');li.textContent='まだ登録されていません。';history.append(li)}else for(const ds of records){const li=document.createElement('li'),date=document.createElement('span'),label=document.createElement('strong');date.textContent=ds.replaceAll('-','/');const kind=state.early[ds]?state.early[ds]+'〜早退':p.has(ds)?'有給':a.has(ds)?'欠勤':'休み';label.textContent=kind+(off.has(ds)?'（会社休日・集計外）':'');li.append(date,label);history.append(li)}$('companyStats').textContent=`会社休日 ${state.holidays.length}日 ／ 会社出勤日 ${365-state.holidays.length}日`;$('holidayInput').value=state.holidays.join('\n');}
+let editorScrollY=0;
+function openEditor(ds){editorScrollY=window.scrollY;selected=ds;render();const dialog=$('dateEditor');document.documentElement.classList.add('editor-open');dialog.showModal();$('editorClose').focus({preventScroll:true});window.scrollTo(0,editorScrollY)}
+function closeEditor(){const ds=selected;selected=null;const dialog=$('dateEditor');if(dialog.open)dialog.close();document.documentElement.classList.remove('editor-open');render();if(ds){const trigger=document.querySelector(`.day[data-date="${ds}"]`);if(trigger)trigger.focus({preventScroll:true})}window.scrollTo(0,editorScrollY)}
+$('editorClose').onclick=closeEditor;
+$('dateEditor').addEventListener('cancel',e=>{e.preventDefault();closeEditor()});
+let backdropDown=false;
+$('dateEditor').addEventListener('touchmove',e=>{if(e.target===e.currentTarget)e.preventDefault()},{passive:false});
+$('dateEditor').addEventListener('wheel',e=>{if(e.target===e.currentTarget)e.preventDefault()},{passive:false});
+$('dateEditor').addEventListener('pointerdown',e=>{const r=e.currentTarget.getBoundingClientRect();backdropDown=e.target===e.currentTarget&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)});
+$('dateEditor').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();if(backdropDown&&e.target===e.currentTarget&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))closeEditor();backdropDown=false});
+$('prev').onclick=()=>{if(month>1){month--;selected=null;render()}};$('next').onclick=()=>{if(month<12){month++;selected=null;render()}};$('saveHolidays').onclick=()=>{try{const list=$('holidayInput').value.trim().split(/[\s,、]+/).filter(Boolean);if(!list.every(dateOK))throw Error('2027-MM-DD の形式で正しい日付を入力してください。');if(confirm(`会社休日を ${unique(list).length} 日に変更しますか？`))commit({...state,holidays:unique(list)})}catch(e){alert(e.message)}};$('resetHolidays').onclick=()=>{if(confirm('会社休日を初期設定の105日に戻しますか？'))commit({...state,holidays:[...defaults]})};$('export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({app:'bakayama-leave-calendar',year:YEAR,...state},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='bakayama-calendar-2027-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};$('import').onclick=()=>$('file').click();$('file').onchange=async()=>{try{const file=$('file').files[0];if(!file)return;const data=JSON.parse(await file.text());if(data.year!==YEAR||!data.holidays||!data.rests)throw Error('このアプリの2027年用バックアップを選択してください。');const next=validate(data);if(confirm('現在のデータをバックアップの内容に置き換えますか？'))commit(next)}catch(e){alert('復元できません：'+e.message)}finally{$('file').value=''}};
+$('openHistory').onclick=()=>$('historyDialog').showModal();$('openSettings').onclick=()=>$('settingsDialog').showModal();
+const installBtn=$('installBtn');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;installBtn.hidden=false;$('installText').textContent='この端末ではインストール対応です。下のボタンからホーム画面に追加できます。';});
+installBtn.onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();try{await deferredPrompt.userChoice;}catch(e){}deferredPrompt=null;installBtn.hidden=true;};
+window.addEventListener('appinstalled',()=>{installBtn.hidden=true;$('installText').textContent='インストール済みです。ホーム画面から起動できます。';});
+if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true){document.querySelector('.installShell').hidden=true;}if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));}
+render();
+</script>
+</body>
+</html>

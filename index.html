@@ -107,6 +107,16 @@ html{scrollbar-gutter:stable}html.editor-open,html.editor-open body{overscroll-b
   .summaryPanel .bar{margin:3px 0 1px}.calendar{gap:2px;min-height:calc(15px + var(--weeks,6)*44px);grid-template-rows:15px repeat(var(--weeks,6),minmax(42px,1fr))}
   .legend{margin-top:3px}.calendarPanel .monthstats{margin-top:3px}
 }
+
+/* v0.11: analysis in a separate dialog */
+.analysisDialog{width:min(540px,calc(100% - 24px));max-width:calc(100% - 24px);padding:14px}
+.analysisDialog .editorHead{position:sticky;top:-14px;background:#171a21;z-index:1;padding:5px 0}
+.analysisGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0 12px}
+.analysisTile{background:#20242c;border:1px solid #343944;border-radius:12px;padding:10px;min-width:0}
+.analysisTile small{display:block}.analysisTile strong{font-size:20px;display:block;line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.analysisTile .red{color:#ff9299}
+.analysisDialog h4{font-size:15px;margin:16px 0 6px}.analysisDialog p{margin:5px 0;font-size:12px}.analysisDialog .legend{margin:8px 0}
+.graphRow{display:grid;grid-template-columns:27px 1fr 85px;align-items:center;gap:6px;margin:5px 0;font-size:11px;font-variant-numeric:tabular-nums}.graphTracks{display:grid;gap:2px}.graphTrack{height:5px;background:#282d36;border-radius:3px;overflow:hidden}.graphTrack i{display:block;height:100%;border-radius:3px}.graphNums{text-align:right;white-space:nowrap}.graphNums span{display:inline-block;width:25px;text-align:right}.analysisDialog textarea{min-height:58px;resize:vertical;font-size:16px}.analysisDialog .tools{margin-top:5px}.analysisDialog .muted{line-height:1.5}.analysisDialog .breakSettings{border-top:1px solid #343944;margin-top:14px;padding-top:10px}
+@media(max-width:600px){.headerTools button{padding:6px;min-width:36px}.headerTools{gap:3px}header>div:first-child{min-width:0}h1{font-size:clamp(14px,4vw,20px)}}
 </style>
 </head>
 <body>
@@ -116,7 +126,7 @@ html{scrollbar-gutter:stable}html.editor-open,html.editor-open body{overscroll-b
     <small>PERSONAL LEAVE TRACKER</small>
     <h1>バカ山欠勤カレンダー</h1>
   </div>
-  <div class="headerTools"><small>Ver.0.10</small><button id="openHistory" aria-label="年間履歴">履歴</button><button id="openSettings" aria-label="設定">設定</button></div>
+  <div class="headerTools"><small>Ver.0.13</small><button id="openAnalysis" aria-label="勤怠分析">分析</button><button id="openHistory" aria-label="年間履歴">履歴</button><button id="openSettings" aria-label="設定">設定</button></div>
 </header>
 
 <section class="panel summaryPanel">
@@ -141,8 +151,22 @@ html{scrollbar-gutter:stable}html.editor-open,html.editor-open body{overscroll-b
 
 <footer>2027年専用 ・ 毎年1月付与20日（繰越なしの設計）<br>ファミリーカレンダーとは別管理</footer>
 </main>
+<dialog id="analysisDialog" class="dateEditor auxiliary analysisDialog" aria-label="勤怠分析">
+<div class="editorHead"><h3>2027年 勤怠分析</h3><button type="button" class="editorClose" aria-label="閉じる" onclick="this.closest('dialog').close()">×</button></div>
+<div class="analysisGrid">
+<div class="analysisTile"><small id="analysisMonthLabel">今月の早退時間</small><strong class="red" id="monthEarlyMinutes">—</strong><small id="monthEarlyCount"></small></div>
+<div class="analysisTile"><small>年間の早退時間</small><strong class="red" id="yearEarlyMinutes">—</strong><small id="yearEarlyCount"></small></div>
+<div class="analysisTile"><small>実出勤率（記録ベース）</small><strong id="attendanceRate">—</strong><small id="attendanceAsOf"></small></div>
+<div class="analysisTile"><small>実出勤 / 経過所定出勤</small><strong id="attendanceDays">—</strong><small id="annualWorkDays"></small></div>
+</div><p id="breakNote" class="muted"></p><p id="invalidEarlyNote" class="error" hidden></p>
+<p class="muted">出勤率は終了した勤務日だけを対象に、未登録の出勤日と早退日を出勤として計算します。有給・欠勤は実出勤に含めません。実際の打刻や法定の出勤率ではありません。</p>
+<h4>月別の勤怠グラフ</h4><p class="muted">全登録分（将来の登録も含む）・単位：日／回</p>
+<div class="legend"><span><i style="background:var(--paid)"></i>有給</span><span><i style="background:var(--absent)"></i>欠勤</span><span><i style="background:var(--early)"></i>早退</span></div>
+<div id="monthlyGraph" aria-label="月ごとの有給・欠勤・早退の集計"></div><p class="muted" id="graphScale"></p>
+<div class="breakSettings"><h4>勤務時間（固定）</h4><p class="muted">08:00〜16:45 ／ 休憩 12:00〜12:45（45分）<br>所定実働：8時間（480分）</p></div>
+</dialog>
 <dialog id="historyDialog" class="dateEditor auxiliary" aria-label="年間の休み・早退履歴"><div class="editorHead"><h3>年間の休み・早退履歴</h3><button class="editorClose" type="button" aria-label="閉じる" onclick="this.closest('dialog').close()">×</button></div><ul id="history"></ul></dialog>
-<dialog id="settingsDialog" class="dateEditor auxiliary" aria-label="設定・バックアップ"><div class="editorHead"><h3>設定・バックアップ <small>Ver.0.10</small></h3><button class="editorClose" type="button" aria-label="閉じる" onclick="this.closest('dialog').close()">×</button></div><p class="notice" id="companyStats"></p><p class="notice">会社休日の修正が必要な場合のみ、日付を編集してください。会社休日と重複する休み・早退記録は削除されず、集計対象外になります。</p><textarea id="holidayInput" aria-label="会社休日リスト"></textarea><div class="tools"><button id="saveHolidays">休日設定を保存</button><button id="resetHolidays">初期休日に戻す</button></div><p class="notice">データはこのブラウザに保存されます。ブラウザのデータ削除や端末変更に備え、バックアップを保存してください。</p><div class="tools"><button id="export">バックアップ保存</button><button id="import">バックアップ復元</button><button onclick="window.print()">印刷</button></div><input type="file" id="file" accept="application/json,.json" hidden><section class="panel installShell">
+<dialog id="settingsDialog" class="dateEditor auxiliary" aria-label="設定・バックアップ"><div class="editorHead"><h3>設定・バックアップ <small>Ver.0.13</small></h3><button class="editorClose" type="button" aria-label="閉じる" onclick="this.closest('dialog').close()">×</button></div><p class="notice" id="companyStats"></p><p class="notice">会社休日の修正が必要な場合のみ、日付を編集してください。会社休日と重複する休み・早退記録は削除されず、集計対象外になります。</p><textarea id="holidayInput" aria-label="会社休日リスト"></textarea><div class="tools"><button id="saveHolidays">休日設定を保存</button><button id="resetHolidays">初期休日に戻す</button></div><p class="notice">データはこのブラウザに保存されます。ブラウザのデータ削除や端末変更に備え、バックアップを保存してください。</p><div class="tools"><button id="export">バックアップ保存</button><button id="import">バックアップ復元</button><button onclick="window.print()">印刷</button></div><input type="file" id="file" accept="application/json,.json" hidden><section class="panel installShell">
   <div class="installBox">
     <div>
       <small>スマホ用インストール</small>
@@ -158,18 +182,33 @@ html{scrollbar-gutter:stable}html.editor-open,html.editor-open body{overscroll-b
 <script>
 'use strict';
 const YEAR=2027,ALLOWANCE=20,KEY='bakayama-leave-calendar-2027-v3';
+const FIXED_BREAKS=Object.freeze([Object.freeze(['12:00','12:45'])]);
 const monthHolidays=[[1,2,3,4,9,10,11,17,24,30,31],[7,13,14,20,21,27,28],[6,7,13,14,20,21,22,28],[3,4,10,11,18,25,29,30],[1,2,3,4,5,9,16,22,23,30],[5,6,13,19,20,26,27],[3,4,10,11,17,18,19,24,25,31],[1,7,8,11,12,13,14,15,21,22,28,29],[4,5,11,12,18,19,20,26],[2,3,9,10,11,17,24,31],[6,7,13,14,21,27,28],[5,12,18,19,25,26,29,30,31]];
 const pad=n=>String(n).padStart(2,'0'), key=(m,d)=>`${YEAR}-${pad(m)}-${pad(d)}`, defaults=monthHolidays.flatMap((days,i)=>days.map(d=>key(i+1,d)));
 const $=id=>document.getElementById(id);const dateOK=s=>typeof s==='string'&&/^2027-\d{2}-\d{2}$/.test(s)&&!isNaN(new Date(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;
 const unique=a=>[...new Set(a)].sort();
 const workTimeOK=t=>timeOK(t)&&t>='08:00'&&t<='16:45';
+const selectableTimeOK=t=>workTimeOK(t)&&/:(00|30)$/.test(t);
 const timeOK=t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
-function validate(x){if(!x||!Array.isArray(x.holidays)||!Array.isArray(x.rests)||![...x.holidays,...x.rests].every(dateOK))throw Error('日付データが正しくありません');const rests=unique(x.rests),early=x.early===undefined?{}:x.early;if(!early||typeof early!=='object'||Array.isArray(early)||Object.entries(early).some(([d,t])=>!dateOK(d)||!timeOK(t)||rests.includes(d)))throw Error('早退データが正しくありません');return {holidays:unique(x.holidays),rests,early:{...early}}}
+function validate(x){if(!x||!Array.isArray(x.holidays)||!Array.isArray(x.rests)||![...x.holidays,...x.rests].every(dateOK))throw Error('日付データが正しくありません');const rests=unique(x.rests),early=x.early===undefined?{}:x.early;if(!early||typeof early!=='object'||Array.isArray(early)||Object.entries(early).some(([d,t])=>!dateOK(d)||!timeOK(t)||rests.includes(d)))throw Error('早退データが正しくありません');return {holidays:unique(x.holidays),rests,early:{...early},breaks:FIXED_BREAKS.map(r=>[...r])}}
 function earlyDates(state){return Object.keys(state.early).filter(d=>!state.holidays.includes(d)).sort()}
-function setEarly(state,d,t){if(!dateOK(d)||!workTimeOK(t)||state.holidays.includes(d)||state.rests.includes(d))throw Error('早退時刻は08:00〜16:45の範囲で指定してください。');return {...state,early:{...state.early,[d]:t}}}
+function setEarly(state,d,t){if(!dateOK(d)||!selectableTimeOK(t)||state.holidays.includes(d)||state.rests.includes(d))throw Error('早退時刻は08:00〜16:30の間で00分または30分を指定してください。');return {...state,early:{...state.early,[d]:t}}}
 function removeEarly(state,d){const early={...state.early};delete early[d];return {...state,early}}
 function classify(holidays,rests){const off=new Set(holidays),sorted=unique(rests).filter(d=>!off.has(d));return {sorted,paid:sorted.slice(0,ALLOWANCE),absent:sorted.slice(ALLOWANCE)}}
-let state={holidays:[...defaults],rests:[],early:{}}, storageBlocked=false, loadError=false;try{const raw=localStorage.getItem(KEY)??localStorage.getItem('personal-leave-calendar-2027-v1');if(raw)state=validate(JSON.parse(raw));localStorage.setItem(KEY,JSON.stringify(state))}catch(e){storageBlocked=true;loadError=true}
+
+const toMinutes=t=>Number(t.slice(0,2))*60+Number(t.slice(3));
+function earlyMinutes(t,breaks=FIXED_BREAKS){if(!workTimeOK(t))return null;const start=toMinutes(t),end=16*60+45;return end-start-breaks.reduce((sum,r)=>sum+Math.max(0,Math.min(end,toMinutes(r[1]))-Math.max(start,toMinutes(r[0]))),0);}
+const duration=n=>`${Math.floor(n/60)}時間${n%60}分`;
+function attendanceSnapshot(data,now){const off=new Set(data.holidays),rest=new Set(data.rests);let elapsed=0,attended=0;const today=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`, finished=now.getHours()*60+now.getMinutes()>=1005;let last=null;for(let m=1;m<=12;m++)for(let d=1;d<=new Date(YEAR,m,0).getDate();d++){const ds=key(m,d);if(ds>today||(ds===today&&!finished))continue;last=ds;if(off.has(ds))continue;elapsed++;if(!rest.has(ds))attended++;}return {elapsed,attended,last,rate:elapsed?attended/elapsed*100:null};}
+function analysisData(data,now){const {paid,absent}=classify(data.holidays,data.rests),early=earlyDates(data),breaks=FIXED_BREAKS,months=Array.from({length:12},(_,i)=>{const prefix=`${YEAR}-${pad(i+1)}-`,inMonth=arr=>arr.filter(d=>d.startsWith(prefix));const earlyMonth=inMonth(early),mins=earlyMonth.map(d=>earlyMinutes(data.early[d],breaks));return {paid:inMonth(paid).length,absent:inMonth(absent).length,early:earlyMonth.length,minutes:mins.reduce((sum,v)=>sum+(v??0),0),invalid:mins.filter(v=>v===null).length};});return {months,totalMinutes:months.reduce((s,m)=>s+m.minutes,0),totalEarly:early.length,invalid:months.reduce((s,m)=>s+m.invalid,0),attendance:attendanceSnapshot(data,now),annualWork:365-data.holidays.length};}
+function renderAnalysis(){const data=analysisData(state,new Date()),m=data.months[month-1],a=data.attendance;
+$('analysisMonthLabel').textContent=`${month}月の早退時間`;$('monthEarlyMinutes').textContent=duration(m.minutes);$('monthEarlyCount').textContent=`早退 ${m.early}回`;$('yearEarlyMinutes').textContent=duration(data.totalMinutes);$('yearEarlyCount').textContent=`早退 ${data.totalEarly}回`;
+$('attendanceRate').textContent=a.rate===null?'—':a.rate.toFixed(1)+'%';$('attendanceAsOf').textContent=a.last?`${a.last.replaceAll('-','/')} まで`:'集計対象日なし';$('attendanceDays').textContent=`${a.attended} / ${a.elapsed} 日`;$('annualWorkDays').textContent=`年間所定 ${data.annualWork}日`;
+$('breakNote').textContent='早退時間：16:45までの残り時間から、12:00〜12:45の休憩との重複分を除外。全登録分の累計です。';$('invalidEarlyNote').hidden=!data.invalid;$('invalidEarlyNote').textContent=`勤務時間外の旧早退記録 ${data.invalid}件は回数のみ集計し、時間の合計から除外しました。`;
+const graph=$('monthlyGraph'),max=Math.max(1,...data.months.flatMap(m=>[m.paid,m.absent,m.early]));graph.replaceChildren();data.months.forEach((m,i)=>{const row=document.createElement('div');row.className='graphRow';row.setAttribute('aria-label',`${i+1}月 有給${m.paid}日 欠勤${m.absent}日 早退${m.early}回`);const label=document.createElement('span');label.textContent=`${i+1}月`;const tracks=document.createElement('div');tracks.className='graphTracks';const nums=document.createElement('div');nums.className='graphNums';[m.paid,m.absent,m.early].forEach((v,j)=>{const color=['var(--paid)','var(--absent)','var(--early)'][j],track=document.createElement('div'),bar=document.createElement('i'),n=document.createElement('span');track.className='graphTrack';bar.style.width=v/max*100+'%';bar.style.background=color;track.append(bar);tracks.append(track);n.textContent=v;n.style.color=j===2?'#ff9299':color;nums.append(n)});row.append(label,tracks,nums);graph.append(row)});$('graphScale').textContent=`共通目盛：最大 ${max}日／回。右の数値は有給・欠勤・早退の順です。`;
+}
+
+let state={holidays:[...defaults],rests:[],early:{},breaks:FIXED_BREAKS.map(r=>[...r])}, storageBlocked=false, loadError=false;try{const raw=localStorage.getItem(KEY)??localStorage.getItem('personal-leave-calendar-2027-v1');if(raw)state=validate(JSON.parse(raw));localStorage.setItem(KEY,JSON.stringify(state))}catch(e){storageBlocked=true;loadError=true}
 const now=new Date();let month=now.getFullYear()===YEAR?now.getMonth()+1:1,selected=null;let deferredPrompt=null;
 function commit(next){try{localStorage.setItem(KEY,JSON.stringify(next));storageBlocked=false;loadError=false}catch(e){storageBlocked=true;alert('端末への保存に失敗しました。変更は画面上にのみ保持されます。バックアップを保存してください。')}state=next;if($('dateEditor').open)closeEditor();else render()}
 function render(){const {sorted,paid,absent}=classify(state.holidays,state.rests),off=new Set(state.holidays),p=new Set(paid),a=new Set(absent),early=earlyDates(state);$('earlyCount').textContent=early.length;$('used').textContent=paid.length;$('remaining').textContent=ALLOWANCE-paid.length;$('absences').textContent=absent.length;$('progress').style.width=(paid.length/ALLOWANCE*100)+'%';$('quota').textContent=paid.length===ALLOWANCE?'有給を使い切りました。次の休みから欠勤です。':`有給 ${paid.length} / ${ALLOWANCE} 日`; $('saveStatus').textContent=storageBlocked?(loadError?'保存データを読み込めない、または保存できない状態です。':'未保存：バックアップを保存してください。'):'端末に自動保存済み';$('saveStatus').className='notice'+(storageBlocked?' error':'');$('monthTitle').textContent=`2027年 ${month}月`;$('prev').disabled=month===1;$('next').disabled=month===12;
@@ -179,18 +218,18 @@ const panel=$('action');panel.replaceChildren();const h=document.createElement('
 function actionButton(text,cls,fn,parent=panel){const b=document.createElement('button');b.type='button';b.textContent=text;b.className=cls;b.onclick=fn;parent.append(b);return b}
 function earlyForm(ds){
   const form=document.createElement('form'),row=document.createElement('div'),label=document.createElement('p'),save=document.createElement('button');
-  row.className='timeRow splitTime';label.className='timeLabel';label.textContent='早退時刻（勤務時間 08:00〜16:45）';
+  row.className='timeRow splitTime';label.className='timeLabel';label.textContent='早退時刻（00分・30分のみ）';
   const old=state.early[ds], previous=workTimeOK(old)?old.split(':'):['',''];
   function makePart(id,unit){const wrap=document.createElement('div'),sel=document.createElement('select'),caption=document.createElement('label');wrap.className='timePart';sel.id=id;sel.required=true;sel.setAttribute('aria-label',unit);caption.htmlFor=id;caption.textContent=unit;wrap.append(sel,caption);row.append(wrap);return sel;}
-  function fill(sel,min,max,value){sel.replaceChildren();const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='--';placeholder.disabled=true;sel.append(placeholder);for(let n=min;n<=max;n++){const o=document.createElement('option');o.value=pad(n);o.textContent=pad(n);sel.append(o)}sel.value=value&&Number(value)>=min&&Number(value)<=max?value:'';}
+  function fill(sel,min,max,value,step=1){sel.replaceChildren();const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='--';placeholder.disabled=true;sel.append(placeholder);for(let n=min;n<=max;n+=step){const o=document.createElement('option');o.value=pad(n);o.textContent=pad(n);sel.append(o)}sel.value=value&&Number(value)>=min&&Number(value)<=max&&(Number(value)-min)%step===0?value:'';}
   const hour=makePart('earlyHour','時'),minute=makePart('earlyMinute','分');
   fill(hour,8,16,previous[0]);
-  function fillMinutes(value){fill(minute,0,hour.value==='16'?45:59,value);minute.disabled=!hour.value;}
+  function fillMinutes(value){fill(minute,0,30,value,30);minute.disabled=!hour.value;}
   fillMinutes(previous[1]);
   save.type='submit';save.className='earlyButton';save.textContent='早退を保存';
-  const update=()=>{save.disabled=!workTimeOK(hour.value+':'+minute.value)};
+  const update=()=>{save.disabled=!selectableTimeOK(hour.value+':'+minute.value)};
   hour.addEventListener('change',()=>{fillMinutes(minute.value);update()});minute.addEventListener('change',update);update();
-  form.append(label,row,save);if(old&&!workTimeOK(old)){const warning=document.createElement('p');warning.className='notice';warning.textContent='以前の登録 '+old+' は勤務時間外です。変更する場合は範囲内の時刻を選んでください。';form.prepend(warning);}
+  form.append(label,row,save);if(old&&!selectableTimeOK(old)){const warning=document.createElement('p');warning.className='notice';warning.textContent='以前の登録 '+old+' は現在の選択肢にありません。変更する場合は00分または30分の時刻を選んでください。';form.prepend(warning);}
   form.onsubmit=e=>{e.preventDefault();try{commit(setEarly(state,ds,hour.value+':'+minute.value))}catch(err){alert(err.message)}};panel.append(form);
 }
 if(!selected){h.textContent='日付を選択してください';msg.textContent='休み・早退を登録できます。'}else{const ds=selected;h.textContent=`${Number(ds.slice(5,7))}月${Number(ds.slice(8))}日（${['日','月','火','水','木','金','土'][new Date(ds+'T00:00:00').getDay()]}）`;
@@ -210,6 +249,7 @@ $('dateEditor').addEventListener('wheel',e=>{if(e.target===e.currentTarget)e.pre
 $('dateEditor').addEventListener('pointerdown',e=>{const r=e.currentTarget.getBoundingClientRect();backdropDown=e.target===e.currentTarget&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)});
 $('dateEditor').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();if(backdropDown&&e.target===e.currentTarget&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))closeEditor();backdropDown=false});
 $('prev').onclick=()=>{if(month>1){month--;selected=null;render()}};$('next').onclick=()=>{if(month<12){month++;selected=null;render()}};$('saveHolidays').onclick=()=>{try{const list=$('holidayInput').value.trim().split(/[\s,、]+/).filter(Boolean);if(!list.every(dateOK))throw Error('2027-MM-DD の形式で正しい日付を入力してください。');if(confirm(`会社休日を ${unique(list).length} 日に変更しますか？`))commit({...state,holidays:unique(list)})}catch(e){alert(e.message)}};$('resetHolidays').onclick=()=>{if(confirm('会社休日を初期設定の105日に戻しますか？'))commit({...state,holidays:[...defaults]})};$('export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({app:'bakayama-leave-calendar',year:YEAR,...state},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='bakayama-calendar-2027-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};$('import').onclick=()=>$('file').click();$('file').onchange=async()=>{try{const file=$('file').files[0];if(!file)return;const data=JSON.parse(await file.text());if(data.year!==YEAR||!data.holidays||!data.rests)throw Error('このアプリの2027年用バックアップを選択してください。');const next=validate(data);if(confirm('現在のデータをバックアップの内容に置き換えますか？'))commit(next)}catch(e){alert('復元できません：'+e.message)}finally{$('file').value=''}};
+$('openAnalysis').onclick=()=>{renderAnalysis();$('analysisDialog').showModal()};
 $('openHistory').onclick=()=>$('historyDialog').showModal();$('openSettings').onclick=()=>$('settingsDialog').showModal();
 const installBtn=$('installBtn');
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;installBtn.hidden=false;$('installText').textContent='この端末ではインストール対応です。下のボタンからホーム画面に追加できます。';});
